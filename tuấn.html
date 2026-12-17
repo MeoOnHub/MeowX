@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Script Hub</title>
+  <!-- Sử dụng font Inter hiện đại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Định nghĩa biến màu chủ đạo Cyan / Emerald / Midnight */
+    :root {
+      --bg-dark: #060913;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-modal: #0b1120;
+      --border-subtle: rgba(56, 189, 248, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #06b6d4; /* Cyan */
+      --accent-2: #10b981; /* Emerald */
+      --accent-glow: rgba(6, 182, 212, 0.35);
+      --badge-bg: rgba(16, 185, 129, 0.14);
+      --badge-border: rgba(16, 185, 129, 0.35);
+      --badge-text: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.18), transparent 55%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.14), transparent 45%),
+        linear-gradient(180deg, #070b17 0%, #050811 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Nền sao / hạt sáng lấp lánh */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #e0f2fe;
+      opacity: 0.45;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.8); }
+      100% { opacity: 0.8; transform: scale(1.25); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+
+    /* Phần Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      margin-bottom: 16px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 10px #22d3ee;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 10%, #67e8f9 55%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Lưới thẻ game */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 24px 55px rgba(6, 182, 212, 0.16);
+    }
+
+    .card-banner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .card-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-banner img {
+      transform: scale(1.04);
+    }
+
+    .card-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(15, 23, 42, 0.85) 100%);
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .genre-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #041019;
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      box-shadow: 0 8px 24px var(--accent-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Cửa sổ Modal lấy script */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 17, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-modal);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+    }
+
+    .modal-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      padding: 20px 22px 24px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
+      color: #cbd5e1;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-close:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #ffffff;
+    }
+
+    .code-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .code-box {
+      background: #040711;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #a5f3fc;
+      word-break: break-all;
+      margin-bottom: 18px;
+      user-select: all;
+    }
+
+    /* Thông báo Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Hạt sao nền -->
+  <div class="starfield" id="starfield"></div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        ROBLOX SCRIPT HUB
+      </div>
+      <h1>Script Hub</h1>
+      <p class="subtitle">
+        Chọn game để lấy script — sao chép chỉ với một chạm và dán trực tiếp vào executor của bạn.
+      </p>
+    </header>
+
+    <!-- Danh sách thẻ game -->
+    <section class="grid" id="scriptGrid"></section>
+  </main>
+
+  <!-- Cửa sổ Modal hiển thị script -->
+  <div class="modal-backdrop" id="scriptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-banner">
+        <img id="modalImage" src="" alt="" onerror="this.src='https://placehold.co/800x450/0f172a/38bdf8?text=Blox+Fruits'" />
+      </div>
+      <div class="modal-content">
+        <div class="modal-top">
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <button class="btn-close" id="closeModalBtn" aria-label="Đóng">✕</button>
+        </div>
+        <div class="code-label">SCRIPT — COPY &amp; PASTE INTO YOUR EXECUTOR</div>
+        <div class="code-box" id="scriptCodeText"></div>
+        <button class="btn-primary" id="copyScriptBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copyBtnLabel">Copy Script</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo sao chép -->
+  <div class="toast" id="toast">Đã sao chép script vào clipboard!</div>
+
+  <script>
+    // Dữ liệu danh sách game và script
+    const SCRIPTS = [
+      {
+        id: "blox-fruits",
+        genre: "ADVENTURE",
+        title: "Blox Fruits",
+        hubName: "Hub | Blox Fruits",
+        icon: "⚡",
+        description: "Nexus Script • Giao diện mượt mà, tối ưu hiệu năng và cập nhật thường xuyên.",
+        image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+        code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/Blox-Fruits-Dev/hub-x/refs/heads/main/loader.lua"))()'
+      }
+    ];
+
+    const gridEl = document.getElementById("scriptGrid");
+    const modalEl = document.getElementById("scriptModal");
+    const modalImageEl = document.getElementById("modalImage");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const scriptCodeEl = document.getElementById("scriptCodeText");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const copyScriptBtn = document.getElementById("copyScriptBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    const toastEl = document.getElementById("toast");
+
+    let currentScriptText = "";
+    let toastTimer = null;
+
+    // Hiển thị danh sách thẻ game ra màn hình
+    function renderCards() {
+      gridEl.innerHTML = SCRIPTS.map((item) => `
+        <article class="card">
+          <div class="card-banner">
+            <img src="${item.image}" alt="${item.title}" loading="lazy" onerror="this.src='https://placehold.co/800x450/0f172a/38bdf8?text=Blox+Fruits'" />
+          </div>
+          <div class="card-body">
+            <span class="genre-tag">${item.genre}</span>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-desc">${item.description}</p>
+            <button class="btn-primary" type="button" onclick="openScriptModal('${item.id}')">
+              Get Script
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Mở cửa sổ Modal lấy script
+    function openScriptModal(id) {
+      const item = SCRIPTS.find((s) => s.id === id);
+      if (!item) return;
+
+      currentScriptText = item.code;
+      modalImageEl.src = item.image;
+      modalImageEl.alt = item.title;
+      modalTitleEl.textContent = `${item.icon} ${item.hubName}`;
+      scriptCodeEl.textContent = item.code;
+      copyBtnLabel.textContent = "Copy Script";
+
+      modalEl.classList.add("active");
+    }
+
+    // Đóng Modal
+    function closeScriptModal() {
+      modalEl.classList.remove("active");
+    }
+
+    // Hiển thị thông báo toast
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2200);
+    }
+
+    // Sao chép script vào clipboard
+    function copyCurrentScript() {
+      if (!currentScriptText) return;
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = currentScriptText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(currentScriptText).catch(() => {});
+        }
+      }
+      copyBtnLabel.textContent = "Copied!";
+      showToast("Đã sao chép script vào clipboard!");
+      setTimeout(() => {
+        copyBtnLabel.textContent = "Copy Script";
+      }, 1500);
+    }
+
+    // Tạo hiệu ứng sao lấp lánh ở nền
+    function createStars() {
+      const starfield = document.getElementById("starfield");
+      const count = 45;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.setProperty("--dur", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+        star.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
+        starfield.appendChild(star);
+      }
+    }
+
+    closeModalBtn.addEventListener("click", closeScriptModal);
+    copyScriptBtn.addEventListener("click", copyCurrentScript);
+
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeScriptModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalEl.classList.contains("active")) {
+        closeScriptModal();
+      }
+    });
+
+    createStars();
+    renderCards();
+  </script>
+</body>
+</html>
