@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Script Hub</title>
+  <!-- Modern Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Pink / Rose color variables */
+    :root {
+      --bg-dark: #fff0f6;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-modal: #fff5f8;
+      --border-subtle: rgba(244, 114, 182, 0.35);
+      --text-main: #4a1525;
+      --text-muted: #884a5e;
+      --accent-1: #ec4899; /* Pink */
+      --accent-2: #f43f5e; /* Rose */
+      --accent-glow: rgba(236, 72, 153, 0.35);
+      --badge-bg: rgba(244, 114, 182, 0.16);
+      --badge-border: rgba(236, 72, 153, 0.38);
+      --badge-text: #be185d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(244, 114, 182, 0.35), transparent 50%),
+        radial-gradient(circle at 85% 25%, rgba(251, 113, 133, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(249, 168, 212, 0.4), transparent 55%),
+        linear-gradient(180deg, #ffe4ee 0%, #fff0f6 50%, #fce7f3 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating hearts background */
+    .heartfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      color: #f472b6;
+      opacity: 0;
+      user-select: none;
+      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.45));
+      animation: floatHeart var(--dur, 8s) linear infinite;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(-8deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--max-op, 0.65);
+      }
+      50% {
+        transform: translateY(-55vh) translateX(var(--drift, 20px)) scale(1.1) rotate(8deg);
+        opacity: var(--max-op, 0.65);
+      }
+      88% {
+        opacity: var(--max-op, 0.55);
+      }
+      100% {
+        transform: translateY(-115vh) translateX(calc(var(--drift, 20px) * -0.5)) scale(0.9) rotate(-6deg);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+
+    /* Header section */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #be185d;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ec4899;
+      box-shadow: 0 0 10px #ec4899;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #9d174d 10%, #ec4899 55%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Game card grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(236, 72, 153, 0.16);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(236, 72, 153, 0.65);
+      box-shadow: 0 24px 50px rgba(236, 72, 153, 0.26);
+    }
+
+    .card-banner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #fce7f3;
+      overflow: hidden;
+    }
+
+    .card-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-banner img {
+      transform: scale(1.04);
+    }
+
+    .card-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(255, 240, 246, 0.85) 100%);
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .genre-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      box-shadow: 0 8px 22px var(--accent-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.42);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Script modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 21, 37, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-modal);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(157, 23, 77, 0.28);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #fce7f3;
+    }
+
+    .modal-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      padding: 20px 22px 24px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      background: rgba(255, 228, 238, 0.8);
+      color: #9d174d;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-close:hover {
+      background: #fbcfe8;
+      color: #831843;
+    }
+
+    .code-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #db2777;
+      margin-bottom: 8px;
+    }
+
+    .code-box {
+      background: #fff;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #9d174d;
+      word-break: break-all;
+      margin-bottom: 18px;
+      user-select: all;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(236, 72, 153, 0.5);
+      color: #be185d;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating hearts background -->
+  <div class="heartfield" id="heartfield"></div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        ROBLOX SCRIPT HUB
+      </div>
+      <h1>Script Hub</h1>
+      <p class="subtitle">
+        Choose a game to get its script — copy with a single tap and paste directly into your executor.
+      </p>
+    </header>
+
+    <!-- Game cards list -->
+    <section class="grid" id="scriptGrid"></section>
+  </main>
+
+  <!-- Script modal dialog -->
+  <div class="modal-backdrop" id="scriptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-banner">
+        <img id="modalImage" src="./2096.png" alt="Blox Fruits" onerror="this.src='./2096.png'" />
+      </div>
+      <div class="modal-content">
+        <div class="modal-top">
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <button class="btn-close" id="closeModalBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="code-label">SCRIPT — COPY &amp; PASTE INTO YOUR EXECUTOR</div>
+        <div class="code-box" id="scriptCodeText"></div>
+        <button class="btn-primary" id="copyScriptBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copyBtnLabel">Copy Script</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy confirmation toast -->
+  <div class="toast" id="toast">Script copied to clipboard!</div>
+
+  <script>
+    // Game and script list data
+    const SCRIPTS = [
+      {
+        id: "blox-fruits",
+        genre: "ADVENTURE",
+        title: "Blox Fruits",
+        hubName: "Hub | Blox Fruits",
+        icon: "💖",
+        description: "Nexus Script • Smooth interface, optimized performance, and regular updates.",
+        image: "./2096.png",
+        code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/Blox-Fruits-Dev/hub-x/refs/heads/main/loader.lua"))()'
+      }
+    ];
+
+    const gridEl = document.getElementById("scriptGrid");
+    const modalEl = document.getElementById("scriptModal");
+    const modalImageEl = document.getElementById("modalImage");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const scriptCodeEl = document.getElementById("scriptCodeText");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const copyScriptBtn = document.getElementById("copyScriptBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    const toastEl = document.getElementById("toast");
+
+    let currentScriptText = "";
+    let toastTimer = null;
+
+    // Render game cards on screen
+    function renderCards() {
+      gridEl.innerHTML = SCRIPTS.map((item) => `
+        <article class="card">
+          <div class="card-banner">
+            <img src="${item.image}" alt="${item.title}" loading="lazy" onerror="this.src='./2096.png'" />
+          </div>
+          <div class="card-body">
+            <span class="genre-tag">${item.genre}</span>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-desc">${item.description}</p>
+            <button class="btn-primary" type="button" onclick="openScriptModal('${item.id}')">
+              Get Script
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Open script modal
+    function openScriptModal(id) {
+      const item = SCRIPTS.find((s) => s.id === id);
+      if (!item) return;
+
+      currentScriptText = item.code;
+      modalImageEl.src = item.image;
+      modalImageEl.alt = item.title;
+      modalTitleEl.textContent = `${item.icon} ${item.hubName}`;
+      scriptCodeEl.textContent = item.code;
+      copyBtnLabel.textContent = "Copy Script";
+
+      modalEl.classList.add("active");
+    }
+
+    // Close modal
+    function closeScriptModal() {
+      modalEl.classList.remove("active");
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2200);
+    }
+
+    // Copy script to clipboard
+    function copyCurrentScript() {
+      if (!currentScriptText) return;
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = currentScriptText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(currentScriptText).catch(() => {});
+        }
+      }
+      copyBtnLabel.textContent = "Copied!";
+      showToast("Script copied to clipboard!");
+      setTimeout(() => {
+        copyBtnLabel.textContent = "Copy Script";
+      }, 1500);
+    }
+
+    // Create floating hearts background effect
+    function createHearts() {
+      const heartfield = document.getElementById("heartfield");
+      const symbols = ["♥", "♡", "❤", "💕", "💗"];
+      const colors = ["#ec4899", "#f472b6", "#fb7185", "#f9a8d4", "#db2777"];
+      const count = 32;
+
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+        const size = (Math.random() * 18 + 12).toFixed(0);
+        const drift = (Math.random() * 60 - 30).toFixed(0);
+        const maxOp = (Math.random() * 0.4 + 0.25).toFixed(2);
+
+        heart.style.fontSize = `${size}px`;
+        heart.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        heart.style.setProperty("--dur", `${(Math.random() * 6 + 7).toFixed(1)}s`);
+        heart.style.setProperty("--drift", `${drift}px`);
+        heart.style.setProperty("--max-op", maxOp);
+        heart.style.animationDelay = `${(Math.random() * 8).toFixed(1)}s`;
+
+        heartfield.appendChild(heart);
+      }
+    }
+
+    closeModalBtn.addEventListener("click", closeScriptModal);
+    copyScriptBtn.addEventListener("click", copyCurrentScript);
+
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeScriptModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalEl.classList.contains("active")) {
+        closeScriptModal();
+      }
+    });
+
+    createHearts();
+    renderCards();
+  </script>
+</body>
+</html>
